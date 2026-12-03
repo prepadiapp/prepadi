@@ -15,11 +15,11 @@ const plusJakartaSans = Plus_Jakarta_Sans({
 
 export const metadata: Metadata = {
   title: "Examination Simulator",
-  description: "Practice for your WAEC/JAMB exams with real questions.",
+  description: "Practice for your WASSCE/JAMB exams with real questions.",
   manifest: "/manifest.json",
   openGraph: {
     title: "Examination Simulator",
-    description: "Practice for your WAEC/JAMB exams with real questions.",
+    description: "Practice for your WASSCE/JAMB exams with real questions.",
     url: "/",
     siteName: "Prepadi",
     type: "website",
@@ -27,7 +27,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "Examination Simulator",
-    description: "Practice for your WAEC/JAMB exams with real questions.",
+    description: "Practice for your WASSCE/JAMB exams with real questions.",
   },
   appleWebApp: {
     capable: true,

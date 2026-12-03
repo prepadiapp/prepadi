@@ -153,7 +153,7 @@ export function HeroPin({ children }: { children: ReactNode }) {
 }
 
 // ============================================================================
-// ExamLogosOverlay — JAMB / WAEC / NECO chips gliding up over the photo.
+// ExamLogosOverlay — JAMB / WASSCE / NECO chips gliding up over the photo.
 // Render INSIDE the photo frame (which must be relative + overflow-hidden).
 // ============================================================================
 const LOGOS = [

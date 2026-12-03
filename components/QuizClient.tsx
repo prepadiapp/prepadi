@@ -16,7 +16,7 @@ import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Progress } from '@/components/ui/progress';
 import {
-  ChevronLeft, ChevronRight, Flag, Loader2, Timer, AlertCircle, Menu, BookOpen, Sparkles, Check, X, WifiOff, ZoomIn, CheckCircle2, XCircle
+  ChevronLeft, ChevronRight, Flag, Loader2, Timer, AlertCircle, Menu, BookOpen, Sparkles, Check, X, WifiOff, ZoomIn, CheckCircle2, XCircle, Bookmark
 } from 'lucide-react';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { useRouter } from 'next/navigation';
@@ -98,6 +98,13 @@ export function QuizClient({ initialQuestions, quizDetails, mode, initialDuratio
   const [reportComment, setReportComment] = useState('');
   const [isReporting, setIsReporting] = useState(false);
   const [reportedQuestionIds, setReportedQuestionIds] = useState<string[]>([]);
+
+  // Student-side "flag for review" (UK theory-test style): mark unsure
+  // questions, jump back to them, and review everything before submitting.
+  const [markedForReview, setMarkedForReview] = useState<Record<string, boolean>>({});
+  const toggleMarkedForReview = useCallback((questionId: string) => {
+    setMarkedForReview((prev) => ({ ...prev, [questionId]: !prev[questionId] }));
+  }, []);
 
   // Practice-mode instant check: per-question reveal recorded after answering.
   const [revealed, setRevealed] = useState<
@@ -493,6 +500,7 @@ export function QuizClient({ initialQuestions, quizDetails, mode, initialDuratio
           <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-[#0000FE]" />Current</span>
           <span className="inline-flex items-center gap-1.5"><span className="h-3 w-3 rounded-full border border-[#C7D4FF] bg-[#E8EDFF]" />Answered</span>
           <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full border border-slate-300 bg-white" />To do</span>
+          <span className="inline-flex items-center gap-1.5"><Bookmark className="h-3 w-3 fill-amber-500 text-amber-600" />Flagged</span>
         </div>
         
         <ScrollArea className="-mx-1 min-h-0 flex-1 px-1">
@@ -500,6 +508,7 @@ export function QuizClient({ initialQuestions, quizDetails, mode, initialDuratio
             {questions.map((q, index) => {
                 const isAnswered = answers.has(q.id);
                 const isCurrent = currentIndex === index;
+                const isFlagged = !!markedForReview[q.id];
                 return (
                   <Button
                     key={q.id}
@@ -509,14 +518,20 @@ export function QuizClient({ initialQuestions, quizDetails, mode, initialDuratio
                         'relative h-10 w-full rounded-xl p-0 text-sm font-semibold tabular-nums transition-all duration-150',
                         isCurrent && 'border-[#0000FE] bg-[#0000FE] text-white shadow-[0_6px_14px_rgba(0,0,254,0.2)] ring-2 ring-[#0000FE]/15 ring-offset-1 hover:bg-[#0000CC] hover:text-white',
                         isAnswered && !isCurrent && 'border-[#DCE4FF] bg-[#EEF2FF] text-[#172B8A] hover:border-[#BAC8FF] hover:bg-[#E4EAFE]',
-                        !isAnswered && !isCurrent && 'border-slate-200 bg-white text-slate-600 hover:border-[#AAB9FF] hover:bg-[#F6F8FF] hover:text-slate-950'
+                        !isAnswered && !isCurrent && 'border-slate-200 bg-white text-slate-600 hover:border-[#AAB9FF] hover:bg-[#F6F8FF] hover:text-slate-950',
+                        isFlagged && !isCurrent && 'ring-2 ring-amber-400 ring-offset-1'
                     )}
                     onClick={() => goToQuestion(index)}
-                    aria-label={`Question ${index + 1}${isAnswered ? ', Answered' : ', To do'}${isCurrent ? ', Current' : ''}`}
+                    aria-label={`Question ${index + 1}${isAnswered ? ', Answered' : ', To do'}${isCurrent ? ', Current' : ''}${isFlagged ? ', Flagged for review' : ''}`}
                     aria-current={isCurrent ? 'step' : undefined}
-                    title={`Question ${index + 1} · ${isCurrent ? 'Current' : isAnswered ? 'Answered' : 'To do'}`}
+                    title={`Question ${index + 1} · ${isCurrent ? 'Current' : isAnswered ? 'Answered' : 'To do'}${isFlagged ? ' · Flagged' : ''}`}
                   >
                     {index + 1}
+                    {isFlagged && (
+                      <span aria-hidden="true" className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-amber-500 shadow">
+                        <Bookmark className="h-2.5 w-2.5 fill-white text-white" />
+                      </span>
+                    )}
                   </Button>
                 );
             })}
@@ -576,6 +591,24 @@ export function QuizClient({ initialQuestions, quizDetails, mode, initialDuratio
                       {questions[currentIndex].type}
                   </span>
                 </p>
+                <div className="flex shrink-0 items-center gap-1">
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    className={cn(
+                      "h-7 w-7 rounded-full",
+                      markedForReview[currentQuestion.id]
+                        ? "bg-amber-100 text-amber-600 hover:text-amber-700"
+                        : "text-slate-400 hover:text-amber-600"
+                    )}
+                    onClick={() => toggleMarkedForReview(currentQuestion.id)}
+                    aria-pressed={!!markedForReview[currentQuestion.id]}
+                    aria-label={markedForReview[currentQuestion.id] ? 'Unmark for review' : 'Flag for review'}
+                    title={markedForReview[currentQuestion.id] ? 'Flagged — tap to unflag' : 'Flag for review'}
+                  >
+                    <Bookmark className={cn("h-3.5 w-3.5", markedForReview[currentQuestion.id] && "fill-amber-500 text-amber-600")} />
+                  </Button>
                 {canReportQuestion && (
                   <Button
                     type="button"
@@ -592,6 +625,7 @@ export function QuizClient({ initialQuestions, quizDetails, mode, initialDuratio
                       : <Flag className="h-3.5 w-3.5" />}
                   </Button>
                 )}
+                </div>
             </div>
           </CardHeader>
           
@@ -878,14 +912,68 @@ export function QuizClient({ initialQuestions, quizDetails, mode, initialDuratio
       </Dialog>
 
       <Dialog open={isSubmitDialogOpen} onOpenChange={setIsSubmitDialogOpen}>
-        <DialogContent>
+        <DialogContent className="max-h-[85dvh] overflow-y-auto sm:max-w-lg">
             <DialogHeader>
-              <DialogTitle>Submit Quiz?</DialogTitle>
+              <DialogTitle>Review &amp; submit?</DialogTitle>
               <DialogDescription>
-                You have answered <span className="font-bold text-foreground">{answeredCount}</span> out of <span className="font-bold text-foreground">{totalQuestions}</span> questions. 
-                {mode === 'EXAM' ? ' This will end your timed session immediately.' : ' Are you ready to see your results?'}
+                You have answered <span className="font-bold text-foreground">{answeredCount}</span> out of <span className="font-bold text-foreground">{totalQuestions}</span> questions.
+                {mode === 'EXAM' ? ' Submitting ends your timed session immediately.' : ' Are you ready to see your results?'}
               </DialogDescription>
             </DialogHeader>
+            {(() => {
+              const unanswered = questions
+                .map((q, index) => ({ q, index }))
+                .filter(({ q }) => !answers.has(q.id));
+              const flagged = questions
+                .map((q, index) => ({ q, index }))
+                .filter(({ q }) => markedForReview[q.id]);
+              if (unanswered.length === 0 && flagged.length === 0) return null;
+              const jumpTo = (index: number) => {
+                setIsSubmitDialogOpen(false);
+                goToQuestion(index);
+              };
+              const chip = (index: number, tone: string, label: string) => (
+                <button
+                  key={index}
+                  type="button"
+                  onClick={() => jumpTo(index)}
+                  aria-label={`${label} question ${index + 1}`}
+                  title={`${label} — tap to jump back`}
+                  className={`flex h-9 w-9 items-center justify-center rounded-xl border text-xs font-bold tabular-nums transition ${tone}`}
+                >
+                  {index + 1}
+                </button>
+              );
+              return (
+                <div className="space-y-4 py-1">
+                  {flagged.length > 0 && (
+                    <div>
+                      <p className="mb-2 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-amber-700">
+                        <Bookmark className="h-3.5 w-3.5 fill-amber-500 text-amber-600" />
+                        Flagged for review ({flagged.length})
+                      </p>
+                      <div className="flex flex-wrap gap-1.5">
+                        {flagged.map(({ index }) =>
+                          chip(index, 'border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100', 'Flagged')
+                        )}
+                      </div>
+                    </div>
+                  )}
+                  {unanswered.length > 0 && (
+                    <div>
+                      <p className="mb-2 text-xs font-bold uppercase tracking-wider text-slate-500">
+                        Unanswered ({unanswered.length})
+                      </p>
+                      <div className="flex flex-wrap gap-1.5">
+                        {unanswered.map(({ index }) =>
+                          chip(index, 'border-slate-200 bg-white text-slate-600 hover:border-[#AAB9FF] hover:bg-[#F6F8FF]', 'Unanswered')
+                        )}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              );
+            })()}
             <DialogFooter className="gap-3 sm:gap-3">
               <Button variant="ghost" onClick={() => setIsSubmitDialogOpen(false)}>Keep working</Button>
               <Button variant="destructive" onClick={handleSubmit}>Yes, Submit</Button>

@@ -201,7 +201,7 @@ async function main() {
       yearlyPerStudentFee: 0,
     },
     {
-      name: 'WAEC',
+      name: 'WASSCE',
       shortName: 'waec',
       description: 'West African Senior School Certificate Examination',
       apiAliases: { qboard: 'waec' },

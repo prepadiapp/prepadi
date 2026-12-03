@@ -17,9 +17,10 @@ import {
 } from 'lucide-react';
 import { HeroPin, ExamLogosOverlay } from '@/components/marketing/HeroScrollLock';
 import { SiteFooter } from '@/components/marketing/SiteFooter';
+import { CoverageStrip } from '@/components/marketing/CoverageStrip';
 
 // ============================================================================
-// SHARED CURATED NIGERIAN EXAM DATA (JAMB, WAEC, NECO)
+// SHARED CURATED NIGERIAN EXAM DATA (JAMB, WASSCE, NECO)
 // ============================================================================
 const EXAM_CARDS = [
   {
@@ -42,7 +43,7 @@ const EXAM_CARDS = [
   },
   {
     id: 'chemistry',
-    tabLabel: 'WAEC Chemistry',
+    tabLabel: 'WASSCE Chemistry',
     badge: 'WASSCE • 2024',
     paperCode: 'CHM-108',
     topic: 'Gas Laws & Stoichiometry',
@@ -60,7 +61,7 @@ const EXAM_CARDS = [
   },
   {
     id: 'english',
-    tabLabel: 'WAEC English',
+    tabLabel: 'WASSCE English',
     badge: 'WASSCE • 2024',
     paperCode: 'ENG-109',
     topic: 'Lexis & Opposite in Meaning',
@@ -105,6 +106,7 @@ function VersionOneSaaSBento() {
   const [isOfflineSim, setIsOfflineSim] = useState(false);
   const [bentoOfflineTest, setBentoOfflineTest] = useState(false);
   const [timeLeft, setTimeLeft] = useState(2685); // 44:45
+  const [livePlans, setLivePlans] = useState(null); // STUDENT plans from the API (null = not loaded yet)
 
   useEffect(() => {
     const t = setInterval(() => {
@@ -112,6 +114,36 @@ function VersionOneSaaSBento() {
     }, 1000);
     return () => clearInterval(t);
   }, []);
+
+  // Live pricing so the homepage can never disagree with /dashboard/billing.
+  useEffect(() => {
+    let cancelled = false;
+    fetch('/api/public/plans?type=STUDENT')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!cancelled && Array.isArray(data)) setLivePlans(data);
+      })
+      .catch(() => {
+        // Offline / API down: keep the static fallback copy below.
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const paidPlans = (livePlans || []).filter((plan) => Number(plan.price) > 0);
+  const monthlyPlan = paidPlans.find((plan) => plan.interval === 'MONTHLY') || paidPlans[0];
+  const unlimitedLabel = monthlyPlan
+    ? `₦${Number(monthlyPlan.price).toLocaleString()}/mo Unlimited`
+    : '₦1,500/mo Unlimited';
+  const learnerBullets =
+    (monthlyPlan &&
+      ((Array.isArray(monthlyPlan.marketingBullets) && monthlyPlan.marketingBullets.length > 0
+        ? monthlyPlan.marketingBullets
+        : monthlyPlan.features && Array.isArray(monthlyPlan.features.displayBullets) && monthlyPlan.features.displayBullets.length > 0
+          ? monthlyPlan.features.displayBullets
+          : null)) ||
+    null);
 
   const formatClock = (secs) => {
     const m = Math.floor(secs / 60);
@@ -242,7 +274,7 @@ function VersionOneSaaSBento() {
               </h1>
 
               <p className="text-lg text-slate-600 leading-relaxed max-w-xl">
-                Real JAMB &amp; WAEC timed practice for students. One-click CBT exams for Nigerian schools—online or offline.
+                Real JAMB &amp; WASSCE timed practice for students. One-click CBT exams for Nigerian schools—online or offline.
               </p>
 
               {/* Primary CTAs */}
@@ -625,6 +657,7 @@ function VersionOneSaaSBento() {
       </section>
 
       {/* V1 Pricing — V3 naira plans in brand style */}
+      <CoverageStrip />
       <section id="v1-pricing" className="py-24 md:py-32 bg-white border-b border-slate-200/80">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10 md:space-y-12">
           <div className="max-w-2xl space-y-2">
@@ -650,25 +683,23 @@ function VersionOneSaaSBento() {
                 <div className="flex items-baseline gap-2 pt-1">
                   <span className="text-4xl sm:text-5xl font-extrabold text-slate-900">₦0</span>
                   <span className="text-xs font-semibold text-slate-500">
-                    / daily seeded papers (₦1,500/mo Unlimited)
+                    / daily seeded papers ({unlimitedLabel})
                   </span>
                 </div>
                 <p className="text-sm text-slate-600">
-                  Everything a candidate needs to practise WAEC, JAMB &amp; NECO papers calmly.
+                  Everything a candidate needs to practise WASSCE, JAMB &amp; NECO papers calmly.
                 </p>
                 <ul className="space-y-2.5 pt-2 text-sm font-medium text-slate-700">
-                  <li className="flex items-center gap-2.5">
-                    <CheckCircle2 className="w-4 h-4 text-[#0000FE] shrink-0" />
-                    <span>Timed CBT simulator with 8-key JAMB shortcuts</span>
-                  </li>
-                  <li className="flex items-center gap-2.5">
-                    <CheckCircle2 className="w-4 h-4 text-[#0000FE] shrink-0" />
-                    <span>Instant step-by-step explanations &amp; topic breakdown</span>
-                  </li>
-                  <li className="flex items-center gap-2.5">
-                    <CheckCircle2 className="w-4 h-4 text-[#0000FE] shrink-0" />
-                    <span>Low-data offline mode for uninterrupted practice</span>
-                  </li>
+                  {(learnerBullets || [
+                    'Timed CBT simulator with 8-key JAMB shortcuts',
+                    'Instant step-by-step explanations & topic breakdown',
+                    'Low-data offline mode for uninterrupted practice',
+                  ]).slice(0, 4).map((bullet) => (
+                    <li key={bullet} className="flex items-center gap-2.5">
+                      <CheckCircle2 className="w-4 h-4 text-[#0000FE] shrink-0" />
+                      <span>{bullet}</span>
+                    </li>
+                  ))}
                 </ul>
               </div>
 
@@ -702,7 +733,7 @@ function VersionOneSaaSBento() {
                 <ul className="space-y-2.5 pt-2 text-sm font-medium text-slate-200">
                   <li className="flex items-center gap-2.5">
                     <CheckCircle2 className="w-4 h-4 text-[#FF6600] shrink-0" />
-                    <span>Assign seeded WAEC/JAMB papers or custom teacher exams</span>
+                    <span>Assign seeded WASSCE/JAMB papers or custom teacher exams</span>
                   </li>
                   <li className="flex items-center gap-2.5">
                     <CheckCircle2 className="w-4 h-4 text-[#FF6600] shrink-0" />
