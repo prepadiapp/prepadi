@@ -611,7 +611,7 @@ export function OrganizationPricingConfigurator({
                       className="h-12 w-full rounded-full bg-white text-slate-950 hover:bg-blue-50"
                       onClick={() =>
                         window.open(
-                          "mailto:hello@prepadi.com?subject=Organization%20pricing%20request",
+                          "mailto:hello@prepadi.online?subject=Organization%20pricing%20request",
                           "_blank"
                         )
                       }

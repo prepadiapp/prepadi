@@ -56,7 +56,7 @@ export function SiteFooter() {
               </div>
             </div>
             <p className="max-w-sm text-sm leading-relaxed text-slate-400">
-              Real JAMB &amp; WAEC timed practice for students. One-click CBT exams for Nigerian schools—online or offline.
+              Real JAMB &amp; WASSCE timed practice for students. One-click CBT exams for Nigerian schools—online or offline.
             </p>
           </div>
 
@@ -156,7 +156,11 @@ export function SiteFooter() {
 
         <div className="mt-12 flex flex-col gap-2 border-t border-white/10 pt-6 text-xs font-medium text-slate-500 sm:flex-row sm:items-center sm:justify-between">
           <span>© 2026 Prepadi by Caltech Innovations, Lagos Nigeria. All rights reserved.</span>
-          <span>Works online and offline · Low-data friendly</span>
+          <span className="flex flex-wrap items-center gap-x-4 gap-y-1">
+            <a href="/privacy" className="transition hover:text-white">Privacy Policy</a>
+            <a href="/terms" className="transition hover:text-white">Terms of Service</a>
+            <span>Works online and offline · Low-data friendly</span>
+          </span>
         </div>
       </div>
     </footer>

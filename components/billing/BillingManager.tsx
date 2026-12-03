@@ -162,15 +162,34 @@ export function BillingManager({ currentSubscription, availablePlans, userRole, 
                             <span className="text-muted-foreground">{bullet}</span>
                         </li>
                     ))
+                  ) : plan.price === 0 ? (
+                    <>
+                        <li className="flex items-start text-sm">
+                            <Check className="w-4 h-4 mr-2 text-green-500 shrink-0 mt-0.5" />
+                            <span className="text-muted-foreground">Daily seeded practice papers</span>
+                        </li>
+                        <li className="flex items-start text-sm">
+                            <Check className="w-4 h-4 mr-2 text-green-500 shrink-0 mt-0.5" />
+                            <span className="text-muted-foreground">Timed CBT simulator</span>
+                        </li>
+                        <li className="flex items-start text-sm">
+                            <Check className="w-4 h-4 mr-2 text-green-500 shrink-0 mt-0.5" />
+                            <span className="text-muted-foreground">Works offline with auto-save</span>
+                        </li>
+                    </>
                   ) : (
                     <>
                         <li className="flex items-start text-sm">
                             <Check className="w-4 h-4 mr-2 text-green-500 shrink-0 mt-0.5" />
-                            <span className="text-muted-foreground">Full Access</span>
+                            <span className="text-muted-foreground">Unlimited practice, all subjects &amp; years</span>
                         </li>
                         <li className="flex items-start text-sm">
                             <Check className="w-4 h-4 mr-2 text-green-500 shrink-0 mt-0.5" />
-                            <span className="text-muted-foreground">Analytics & Reports</span>
+                            <span className="text-muted-foreground">Instant explanations &amp; weak-topic alerts</span>
+                        </li>
+                        <li className="flex items-start text-sm">
+                            <Check className="w-4 h-4 mr-2 text-green-500 shrink-0 mt-0.5" />
+                            <span className="text-muted-foreground">No ads</span>
                         </li>
                     </>
                   )}

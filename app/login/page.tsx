@@ -117,7 +117,7 @@ function LoginForm() {
             <span className="bg-gradient-to-r from-[#0000FE] to-[#FF6600] bg-clip-text text-transparent">Let’s keep going.</span>
           </h1>
           <p className="max-w-lg text-lg leading-relaxed text-slate-600">
-            Pick up your WAEC, JAMB, or NECO preparation with your papers and progress ready when you are.
+            Pick up your WASSCE, JAMB, or NECO preparation with your papers and progress ready when you are.
           </p>
           <div className="relative max-w-lg overflow-hidden rounded-3xl border border-slate-200 bg-white p-2 shadow-[0_24px_60px_rgba(15,23,42,0.10)]">
             {/* eslint-disable-next-line @next/next/no-img-element */}

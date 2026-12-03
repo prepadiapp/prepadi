@@ -94,7 +94,7 @@ export default function SiteSettingsPage() {
                     type="email"
                     value={contactEmail}
                     onChange={(e) => setContactEmail(e.target.value)}
-                    placeholder="support@prepadi.com"
+                    placeholder="support@prepadi.online"
                   />
                 </div>
                 <Button onClick={handleSave} disabled={saving}>

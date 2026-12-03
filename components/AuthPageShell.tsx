@@ -30,7 +30,7 @@ export function AuthPageShell({
           </span>
         </Link>
         <span className="shrink-0 rounded-full border border-[#DCE4FF] bg-white/80 px-3 py-1.5 text-[9px] font-bold tracking-[0.12em] text-[#0000CC] shadow-sm sm:text-[10px]">
-          WAEC <span className="text-[#FF6600]">•</span> JAMB <span className="text-[#FF6600]">•</span> NECO
+          WASSCE <span className="text-[#FF6600]">•</span> JAMB <span className="text-[#FF6600]">•</span> NECO
         </span>
       </header>
 
